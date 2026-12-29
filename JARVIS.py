@@ -12,12 +12,12 @@ import psutil
 import pyjokes
 import os
 import pyautogui
-import random
 import json
 import requests
 import wolframalpha
 import time
 from urllib.request import urlopen
+from music_selection import select_song_index
 
 from wikipedia import exceptions
 web.register('chrome', None, web.BackgroundBrowser("C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"))
@@ -217,30 +217,29 @@ if __name__ == "__main__":
             speak('What should i play?')
             speak('Select a number...')
             ans = takeCommand().lower()
-            if 'number' in ans:
-                no = int(ans.replace('number',''))
-            elif 'random' or 'you choose' in ans:
-                no = random.randint(1,100)
+            song_index = select_song_index(ans, len(music))
+            if song_index is None:
+                speak('Please choose a valid number or say random.')
+            else:
+                os.startfile(os.path.join(songs_dir, music[song_index]))
 
-                os.startfile(os.path.join(songs_dir,music[no]))
+        elif 'remember that' in query:
+            speak("What should I remember ?")
+            memory = takeCommand()
+            speak("You asked me to remember that"+memory)
+            remember = open('memory.txt','w')
+            remember.write(memory)
+            remember.close()
 
-            elif 'remember that' in query:
-                speak("What should I remember ?")
-                memory = takeCommand()
-                speak("You asked me to remember that"+memory)
-                remember = open('memory.txt','w')
-                remember.write(memory)
-                remember.close()
+        elif 'do you remember anything' in query:
+            remember =open('memory.txt', 'r')
+            speak("You asked me to remeber that"+remember.read())
 
-            elif 'do you remember anything' in query:
-                remember =open('memory.txt', 'r')
-                speak("You asked me to remeber that"+remember.read())
-
-            elif 'where is' in query:
-                query = query.replace("Where is","")
-                location = query
-                speak("User asked to locate"+location)
-                web.open_new_tab("https://www.google.com/maps/place/"+location)
+        elif 'where is' in query:
+            query = query.replace("Where is","")
+            location = query
+            speak("User asked to locate"+location)
+            web.open_new_tab("https://www.google.com/maps/place/"+location)
 
 
         elif 'news' in query:
